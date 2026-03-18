@@ -1,0 +1,48 @@
+// ==UserScript==
+// @name         Ocultar Filas en Kodland
+// @namespace    http://tampermonkey.net/
+// @version      1.1
+// @description  Oculta filas específicas en la tabla de Kodland automáticamente
+// @author       Cristian
+// @match        //ruta a aplicar aqui 
+// @grant        none
+// ==/UserScript==
+
+
+(function() {
+    'use strict';
+
+    // Lista de grupos a ocultar
+    const gruposOcultos = [
+        "PRM_COL4224_MI-17",
+        "PRM_COL4235_MA-20",
+        "COL4252_DO-11",
+        "COL4253_VI-15",
+        "COL4361_JU-16",
+        "COL62_IND",
+        "PRM_COL6898_VI-17",
+        "PRM_COL7051_MI-20"
+
+    ];
+
+    function ocultarFilas() {
+        console.log("Ejecutando ocultarFilas...");
+        document.querySelectorAll('tr').forEach(row => {
+            if (gruposOcultos.some(grupo => row.innerText.includes(grupo))) {
+                console.log("Eliminando fila:", row.innerText);
+                row.remove();
+            }
+        });
+    }
+
+    // Esperar a que toda la página cargue
+    window.addEventListener('load', () => {
+        console.log("Página cargada, ejecutando script...");
+        ocultarFilas(); // Ejecuta la función una vez al cargar la página
+
+        // Observador para detectar cambios en la tabla
+        const observer = new MutationObserver(ocultarFilas);
+        observer.observe(document.body, { childList: true, subtree: true });
+    });
+
+})();
